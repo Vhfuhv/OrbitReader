@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSS Reader</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div id="app">
+    <aside id="sidebar">
+        <div class="sidebar-header">
+            <div>
+                <p class="app-kicker">RSS Reader</p>
+                <h1>&#35746;&#38405;</h1>
+            </div>
+            <button class="icon-btn" id="add-feed-btn" title="&#28155;&#21152;&#35746;&#38405;" aria-label="&#28155;&#21152;&#35746;&#38405;">+</button>
+        </div>
+
+        <div class="sidebar-stats" aria-label="&#25991;&#31456;&#31579;&#36873;">
+            <button class="stat-item active" data-filter="all">
+                <span class="stat-label">&#20840;&#37096;&#25991;&#31456;</span>
+                <span class="stat-badge" id="stat-total">0</span>
+            </button>
+            <button class="stat-item" data-filter="unread">
+                <span class="stat-label">&#26410;&#35835;</span>
+                <span class="stat-badge" id="stat-unread">0</span>
+            </button>
+            <button class="stat-item" data-filter="starred">
+                <span class="stat-label">&#25910;&#34255;</span>
+                <span class="stat-badge" id="stat-starred">0</span>
+            </button>
+        </div>
+
+        <div class="sidebar-section-title">&#35746;&#38405;&#28304;</div>
+        <div class="sidebar-feeds" id="feed-list"></div>
+
+        <div class="sidebar-footer">
+            <button class="btn" id="settings-btn">&#35774;&#32622;</button>
+        </div>
+    </aside>
+
+    <main id="main">
+        <header class="main-header">
+            <div class="view-title-block">
+                <p class="view-kicker" id="view-kicker">&#25991;&#31456;&#21015;&#34920;</p>
+                <h2 id="view-title">&#20840;&#37096;&#25991;&#31456;</h2>
+            </div>
+            <div class="main-actions">
+                <div class="search-bar">
+                    <input type="search" id="search-input" placeholder="&#25628;&#32034;&#25991;&#31456;">
+                    <button class="icon-btn" id="search-clear-btn" style="display:none" title="&#28165;&#31354;&#25628;&#32034;" aria-label="&#28165;&#31354;&#25628;&#32034;">x</button>
+                </div>
+                <button class="btn" id="mark-all-read-btn">&#20840;&#37096;&#24050;&#35835;</button>
+            </div>
+        </header>
+
+        <div class="article-list" id="article-list">
+            <div class="empty-state">
+                <p>&#26242;&#26080;&#25991;&#31456;</p>
+            </div>
+        </div>
+        <div class="pagination" id="pagination"></div>
+    </main>
+
+    <section id="reader" class="hidden" aria-live="polite">
+        <header class="reader-header">
+            <button class="btn" id="close-reader-btn">&#20851;&#38381;</button>
+            <div class="reader-actions">
+                <button class="icon-btn" id="star-btn" title="&#25910;&#34255;" aria-label="&#25910;&#34255;">*</button>
+                <a class="btn" id="open-original-btn" target="_blank" rel="noopener noreferrer">&#21407;&#25991;</a>
+            </div>
+        </header>
+        <div class="reader-content" id="reader-content">
+            <div class="reader-placeholder">&#36873;&#25321;&#19968;&#31687;&#25991;&#31456;&#24320;&#22987;&#38405;&#35835;</div>
+        </div>
+    </section>
+</div>
+
+<div id="settings-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content settings-content">
+        <h2>&#35774;&#32622;</h2>
+        <div class="settings-grid">
+            <button class="settings-action" id="refresh-all-btn">
+                <span class="settings-action-title">&#21047;&#26032;&#20840;&#37096;</span>
+                <span class="settings-action-desc">&#31435;&#21363;&#25235;&#21462;&#25152;&#26377;&#35746;&#38405;&#28304;</span>
+            </button>
+            <button class="settings-action" id="cleanup-read-btn">
+                <span class="settings-action-title">&#28165;&#29702;&#24050;&#35835;</span>
+                <span class="settings-action-desc">&#21024;&#38500; 30 &#22825;&#21069;&#30340;&#24050;&#35835;&#26410;&#25910;&#34255;&#25991;&#31456;</span>
+            </button>
+            <button class="settings-action" id="import-opml-btn">
+                <span class="settings-action-title">&#23548;&#20837; OPML</span>
+                <span class="settings-action-desc">&#25209;&#37327;&#23548;&#20837;&#35746;&#38405;&#28304;</span>
+            </button>
+            <button class="settings-action" id="export-opml-btn">
+                <span class="settings-action-title">&#23548;&#20986; OPML</span>
+                <span class="settings-action-desc">&#22791;&#20221;&#24403;&#21069;&#35746;&#38405;&#21015;&#34920;</span>
+            </button>
+        </div>
+        <div class="settings-shortcuts">
+            <h3>&#24555;&#25463;&#38190;</h3>
+            <p>J / K &#19978;&#19979;&#36873;&#25321;&#65292;Enter &#25171;&#24320;&#65292;Esc &#36820;&#22238;&#65292;S &#25910;&#34255;&#65292;M &#24050;&#35835;/&#26410;&#35835;</p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn" id="close-settings-btn">&#20851;&#38381;</button>
+        </div>
+    </div>
+</div>
+
+<div id="add-feed-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+        <h2>&#28155;&#21152;&#35746;&#38405;&#28304;</h2>
+        <div class="form-group">
+            <label for="feed-url-input">RSS &#22320;&#22336;</label>
+            <input type="text" id="feed-url-input" placeholder="https://example.com/feed.xml" autocomplete="url">
+        </div>
+        <div class="form-group">
+            <label for="feed-category-input">&#20998;&#31867;</label>
+            <input type="text" id="feed-category-input" placeholder="&#40664;&#35748;">
+        </div>
+        <div class="modal-actions">
+            <button class="btn" id="cancel-add-feed">&#21462;&#28040;</button>
+            <button class="btn btn-primary" id="confirm-add-feed">&#28155;&#21152;</button>
+        </div>
+    </div>
+</div>
+
+<div id="edit-feed-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+        <h2>&#32534;&#36753;&#35746;&#38405;&#28304;</h2>
+        <div class="form-group">
+            <label for="edit-feed-url-input">RSS &#22320;&#22336;</label>
+            <input type="text" id="edit-feed-url-input" disabled>
+        </div>
+        <div class="form-group">
+            <label for="edit-feed-title-input">&#26631;&#39064;</label>
+            <input type="text" id="edit-feed-title-input">
+        </div>
+        <div class="form-group">
+            <label for="edit-feed-category-input">&#20998;&#31867;</label>
+            <input type="text" id="edit-feed-category-input" placeholder="&#40664;&#35748;">
+        </div>
+        <div class="form-group">
+            <label for="edit-feed-description-input">&#25551;&#36848;</label>
+            <textarea id="edit-feed-description-input" rows="4"></textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn" id="cancel-edit-feed">&#21462;&#28040;</button>
+            <button class="btn btn-primary" id="confirm-edit-feed">&#20445;&#23384;</button>
+        </div>
+    </div>
+</div>
+
+<div id="import-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+        <h2>&#23548;&#20837; OPML</h2>
+        <p class="modal-desc">&#36873;&#25321; OPML &#25991;&#20214;&#65292;&#25209;&#37327;&#23548;&#20837;&#35746;&#38405;&#28304;</p>
+        <input type="file" id="opml-file-input" accept=".opml,.xml">
+        <div class="modal-actions">
+            <button class="btn" id="cancel-import">&#21462;&#28040;</button>
+            <button class="btn btn-primary" id="confirm-import">&#23548;&#20837;</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/js/app.js"></script>
+</body>
+</html>
